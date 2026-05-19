@@ -1,0 +1,263 @@
+<?php
+// Daftar produk lengkap (5 barang)
+$produk = [
+    ["nama" => "ASUS", "harga" => 5000000, "img" => "https://m.media-amazon.com/images/I/61ZyQ0ohqsL._AC_SL1500_.jpg"],
+    ["nama" => "HP", "harga" => 7000000, "img" => "https://media.tatacroma.com/Croma%20Assets/Computers%20Peripherals/Laptop/Images/310954_0_wx0jbi.png"],
+    ["nama" => "LENOVO", "harga" => 15000000, "img" => "https://www.notebookcheck.com/uploads/tx_nbc2/Lenovo_IdeaPad_Slim_5_14Q8X9__1_.jpg"],
+    ["nama" => "ACER", "harga" => 2000000, "img" => "https://i5.walmartimages.com/asr/f589197a-d236-4e91-8cd0-412b88bd4183.55add538cd14e3851beb2ff368992a93.jpeg"],
+    ["nama" => "APPLE", "harga" => 30000000, "img" => "https://img.etimg.com/photo/msid-93619818/apple-laptops.jpg"]
+];
+?>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Maroon Black</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #000000; 
+            color: #ffffff; 
+            display: flex; 
+            justify-content: center; 
+            padding: 20px;
+            margin: 0;
+        }
+        .container { 
+            width: 100%; 
+            max-width: 450px; 
+            background: #1a1a1a; 
+            padding: 20px; 
+            border-radius: 15px; 
+            border: 2px solid #800000;
+            box-shadow: 0 10px 30px rgba(128, 0, 0, 0.3);
+        }
+        h2, h3 { color: #ff4d4d; text-align: center; margin-bottom: 20px; }
+        
+        .item { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            margin-bottom: 15px; 
+            padding: 10px; 
+            background: #262626;
+            border-radius: 10px;
+            border-left: 5px solid #800000;
+        }
+        .item img { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; }
+        .item-info { flex-grow: 1; }
+        .item-info strong { display: block; font-size: 1.1em; }
+        .item-info span { color: #ff4d4d; font-weight: bold; }
+
+        button { 
+            cursor: pointer; 
+            padding: 10px; 
+            border: none; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            transition: 0.3s;
+        }
+        .btn-add { background: #800000; color: white; width: 40px; height: 40px; font-size: 1.2em; }
+        
+        .cart-section { 
+            margin-top: 25px; 
+            background: #111; 
+            padding: 15px; 
+            border-radius: 10px; 
+            border: 1px dashed #800000;
+        }
+        .btn-checkout { background: #800000; color: white; width: 100%; margin-top: 10px; }
+        .btn-print { background: #444; color: white; width: 100%; margin-top: 5px; display: none; }
+        .btn-clear { background: #222; color: #777; width: 100%; margin-top: 5px; font-size: 0.8em; }
+
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border: 1px solid #444; 
+            border-radius: 6px; 
+            background: #000; 
+            color: white; 
+            box-sizing: border-box;
+        }
+
+        #qris-box { text-align: center; display: none; margin: 15px 0; padding: 10px; background: white; border-radius: 10px; }
+        .total-text { font-size: 1.2em; color: #ff4d4d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Toko Leptop Fira</h2>
+    
+    <?php foreach($produk as $p): ?>
+    <div class="item">
+        <img src="<?= $p['img'] ?>">
+        <div class="item-info">
+            <strong><?= $p['nama'] ?></strong>
+            <span>Rp <?= number_format($p['harga'], 0, ',', '.') ?></span>
+        </div>
+        <button class="btn-add" onclick="tambah('<?= $p['nama'] ?>', <?= $p['harga'] ?>)">+</button>
+    </div>
+    <?php endforeach; ?>
+
+    <div class="cart-section">
+        <h3>🧺 List Belanja</h3>
+        <div id="list-cart" style="font-size: 0.9em; color: #bbb;">Keranjang kosong</div>
+        <hr style="border: 0.5px solid #333;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Total:</span>
+            <strong class="total-text">Rp <span id="total-harga">0</span></strong>
+        </div>
+        
+        <select id="metode" onchange="cekMetode()">
+            <option value="tunai">💵 Tunai (Cash)</option>
+            <option value="qris">📱 QRIS (Scan)</option>
+        </select>
+
+        <div id="qris-box">
+            <img id="qris-img" src="" width="160">  
+        </div>
+
+        <input type="number" id="bayar" placeholder="Nominal uang tunai...">
+        
+        <button class="btn-checkout" onclick="proses()">KONFIRMASI BAYAR</button>
+        <button id="btn-cetak" class="btn-print" onclick="cetakStruk()">🖨️ CETAK STRUK</button>
+        <button class="btn-clear" onclick="hapusSemua()">Reset</button>
+    </div>
+</div>
+
+<script>
+let keranjang = [];
+let total = 0;
+let lastTransaction = null;
+
+function tambah(nama, harga) {
+    let item = keranjang.find(i => i.nama === nama);
+    if(item) item.qty++;
+    else keranjang.push({nama, harga, qty:1});
+    update();
+}
+
+function update() {
+    let list = document.getElementById('list-cart');
+    total = 0;
+    if(keranjang.length === 0) {
+        list.innerHTML = "Keranjang kosong";
+    } else {
+        list.innerHTML = keranjang.map(i => {
+            let sub = i.harga * i.qty;
+            total += sub;
+            return `<div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span>${i.nama} x${i.qty}</span>
+                        <span>${sub.toLocaleString()}</span>
+                    </div>`;
+        }).join('');
+    }
+    document.getElementById('total-harga').innerText = total.toLocaleString();
+    cekMetode();
+}
+
+function cekMetode() {
+    let m = document.getElementById('metode').value;
+    let box = document.getElementById('qris-box');
+    let inputTunai = document.getElementById('bayar');
+    if(m === 'qris' && total > 0) {
+        box.style.display = 'block';
+        inputTunai.style.display = 'none';
+        document.getElementById('qris-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=PAY-LEPTOP-${total}`;
+    } else {
+        box.style.display = 'none';
+        inputTunai.style.display = 'block';
+    }
+}
+
+function proses() {
+    if(total === 0) return alert("Keranjang kosong!");
+    
+    let m = document.getElementById('metode').value;
+    let uang = parseInt(document.getElementById('bayar').value) || 0;
+
+    if(m === 'tunai' && uang < total) {
+        return alert("Uang tidak cukup!");
+    }
+
+    // Simpan data untuk struk
+    lastTransaction = {
+        items: [...keranjang],
+        total: total,
+        bayar: m === 'tunai' ? uang : total,
+        kembali: m === 'tunai' ? uang - total : 0,
+        metode: m.toUpperCase(),
+        waktu: new Date().toLocaleString('id-ID')
+    };
+
+    alert("Transaksi Berhasil!");
+    document.getElementById('btn-cetak').style.display = 'block';
+    
+    // Jangan hapus keranjang langsung agar data struk aman, 
+    // tapi visualnya kita kosongkan setelah cetak atau manual reset.
+}
+
+function cetakStruk() {
+    if(!lastTransaction) return;
+
+    let strukHtml = `
+        <div style="width:280px; font-family:monospace; font-size:12px;">
+            <center>
+                <strong>TOKO LEPTOP</strong><br>
+                Jl. Maroon Black No. 1<br>
+                ----------------------------
+            </center>
+            <small>${lastTransaction.waktu}</small><br>
+            Metode: ${lastTransaction.metode}<br>
+            ----------------------------<br>
+    `;
+
+    lastTransaction.items.forEach(i => {
+        strukHtml += `
+            <div style="display:flex; justify-content:space-between;">
+                <span>${i.nama} x${i.qty}</span>
+                <span>${(i.harga * i.qty).toLocaleString()}</span>
+            </div>`;
+    });
+
+    strukHtml += `
+            ----------------------------<br>
+            <div style="display:flex; justify-content:space-between;">
+                <strong>TOTAL</strong>
+                <strong>${lastTransaction.total.toLocaleString()}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>BAYAR</span>
+                <span>${lastTransaction.bayar.toLocaleString()}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>KEMBALI</span>
+                <span>${lastTransaction.kembali.toLocaleString()}</span>
+            </div>
+            ----------------------------<br>
+            <center>Terima Kasih<br>Selamat Belanja Kembali</center>
+        </div>
+    `;
+
+    let win = window.open('', '', 'width=300,height=400');
+    win.document.write(strukHtml);
+    win.print();
+    win.close();
+    
+    hapusSemua(); // Bersihkan setelah cetak
+    document.getElementById('btn-cetak').style.display = 'none';
+}
+
+function hapusSemua() {
+    keranjang = [];
+    document.getElementById('bayar').value = '';
+    update();
+}
+</script>
+
+</body>
+</html>
