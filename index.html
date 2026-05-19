@@ -1,14 +1,3 @@
-<?php
-// Daftar produk lengkap (5 barang)
-$produk = [
-    ["nama" => "ASUS", "harga" => 5000000, "img" => "https://m.media-amazon.com/images/I/61ZyQ0ohqsL._AC_SL1500_.jpg"],
-    ["nama" => "HP", "harga" => 7000000, "img" => "https://media.tatacroma.com/Croma%20Assets/Computers%20Peripherals/Laptop/Images/310954_0_wx0jbi.png"],
-    ["nama" => "LENOVO", "harga" => 15000000, "img" => "https://www.notebookcheck.com/uploads/tx_nbc2/Lenovo_IdeaPad_Slim_5_14Q8X9__1_.jpg"],
-    ["nama" => "ACER", "harga" => 2000000, "img" => "https://i5.walmartimages.com/asr/f589197a-d236-4e91-8cd0-412b88bd4183.55add538cd14e3851beb2ff368992a93.jpeg"],
-    ["nama" => "APPLE", "harga" => 30000000, "img" => "https://img.etimg.com/photo/msid-93619818/apple-laptops.jpg"]
-];
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -90,18 +79,10 @@ $produk = [
 <body>
 
 <div class="container">
-    <h2>Toko Leptop Fira</h2>
+    <h2>Toko Laptop Fira</h2>
     
-    <?php foreach($produk as $p): ?>
-    <div class="item">
-        <img src="<?= $p['img'] ?>">
-        <div class="item-info">
-            <strong><?= $p['nama'] ?></strong>
-            <span>Rp <?= number_format($p['harga'], 0, ',', '.') ?></span>
-        </div>
-        <button class="btn-add" onclick="tambah('<?= $p['nama'] ?>', <?= $p['harga'] ?>)">+</button>
-    </div>
-    <?php endforeach; ?>
+    <!-- Tempat daftar produk akan muncul otomatis via JavaScript -->
+    <div id="daftar-produk"></div>
 
     <div class="cart-section">
         <h3>🧺 List Belanja</h3>
@@ -130,9 +111,36 @@ $produk = [
 </div>
 
 <script>
+// 1. Array Data Produk (Pindahan dari PHP)
+const produk = [
+    { nama: "ASUS", harga: 5000000, img: "https://m.media-amazon.com/images/I/61ZyQ0ohqsL._AC_SL1500_.jpg" },
+    { nama: "HP", harga: 7000000, img: "https://media.tatacroma.com/Croma%20Assets/Computers%20Peripherals/Laptop/Images/310954_0_wx0jbi.png" },
+    { nama: "LENOVO", harga: 15000000, img: "https://www.notebookcheck.com/uploads/tx_nbc2/Lenovo_IdeaPad_Slim_5_14Q8X9__1_.jpg" },
+    { nama: "ACER", harga: 2000000, img: "https://i5.walmartimages.com/asr/f589197a-d236-4e91-8cd0-412b88bd4183.55add538cd14e3851beb2ff368992a93.jpeg" },
+    { nama: "APPLE", harga: 30000000, img: "https://img.etimg.com/photo/msid-93619818/apple-laptops.jpg" }
+];
+
 let keranjang = [];
 let total = 0;
 let lastTransaction = null;
+
+// 2. Fungsi untuk menampilkan katalog produk ke HTML secara dinamis
+function renderProduk() {
+    const wadah = document.getElementById('daftar-produk');
+    wadah.innerHTML = produk.map(p => `
+        <div class="item">
+            <img src="${p.img}" alt="${p.nama}">
+            <div class="item-info">
+                <strong>${p.nama}</strong>
+                <span>Rp ${p.harga.toLocaleString('id-ID')}</span>
+            </div>
+            <button class="btn-add" onclick="tambah('${p.nama}', ${p.harga})">+</button>
+        </div>
+    `).join('');
+}
+
+// Jalankan fungsi tampilkan produk di awal load halaman
+renderProduk();
 
 function tambah(nama, harga) {
     let item = keranjang.find(i => i.nama === nama);
@@ -152,11 +160,11 @@ function update() {
             total += sub;
             return `<div style="display:flex; justify-content:space-between; margin-bottom:5px;">
                         <span>${i.nama} x${i.qty}</span>
-                        <span>${sub.toLocaleString()}</span>
+                        <span>${sub.toLocaleString('id-ID')}</span>
                     </div>`;
         }).join('');
     }
-    document.getElementById('total-harga').innerText = total.toLocaleString();
+    document.getElementById('total-harga').innerText = total.toLocaleString('id-ID');
     cekMetode();
 }
 
@@ -184,7 +192,6 @@ function proses() {
         return alert("Uang tidak cukup!");
     }
 
-    // Simpan data untuk struk
     lastTransaction = {
         items: [...keranjang],
         total: total,
@@ -196,9 +203,6 @@ function proses() {
 
     alert("Transaksi Berhasil!");
     document.getElementById('btn-cetak').style.display = 'block';
-    
-    // Jangan hapus keranjang langsung agar data struk aman, 
-    // tapi visualnya kita kosongkan setelah cetak atau manual reset.
 }
 
 function cetakStruk() {
@@ -207,7 +211,7 @@ function cetakStruk() {
     let strukHtml = `
         <div style="width:280px; font-family:monospace; font-size:12px;">
             <center>
-                <strong>TOKO LEPTOP</strong><br>
+                <strong>TOKO LAPTOP FIRA</strong><br>
                 Jl. Maroon Black No. 1<br>
                 ----------------------------
             </center>
@@ -220,7 +224,7 @@ function cetakStruk() {
         strukHtml += `
             <div style="display:flex; justify-content:space-between;">
                 <span>${i.nama} x${i.qty}</span>
-                <span>${(i.harga * i.qty).toLocaleString()}</span>
+                <span>${(i.harga * i.qty).toLocaleString('id-ID')}</span>
             </div>`;
     });
 
@@ -228,15 +232,15 @@ function cetakStruk() {
             ----------------------------<br>
             <div style="display:flex; justify-content:space-between;">
                 <strong>TOTAL</strong>
-                <strong>${lastTransaction.total.toLocaleString()}</strong>
+                <strong>${lastTransaction.total.toLocaleString('id-ID')}</strong>
             </div>
             <div style="display:flex; justify-content:space-between;">
                 <span>BAYAR</span>
-                <span>${lastTransaction.bayar.toLocaleString()}</span>
+                <span>${lastTransaction.bayar.toLocaleString('id-ID')}</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
                 <span>KEMBALI</span>
-                <span>${lastTransaction.kembali.toLocaleString()}</span>
+                <span>${lastTransaction.kembali.toLocaleString('id-ID')}</span>
             </div>
             ----------------------------<br>
             <center>Terima Kasih<br>Selamat Belanja Kembali</center>
@@ -245,11 +249,15 @@ function cetakStruk() {
 
     let win = window.open('', '', 'width=300,height=400');
     win.document.write(strukHtml);
-    win.print();
-    win.close();
+    win.document.close(); // Supaya browser tahu konten sudah selesai ditulis
     
-    hapusSemua(); // Bersihkan setelah cetak
-    document.getElementById('btn-cetak').style.display = 'none';
+    // Memberikan jeda singkat agar window struk siap dicetak sepenuhnya
+    setTimeout(() => {
+        win.print();
+        win.close();
+        hapusSemua();
+        document.getElementById('btn-cetak').style.display = 'none';
+    }, 300);
 }
 
 function hapusSemua() {
